@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secretaria Eclesiástica - Ministério Profético Vida e Paz</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Cores customizadas baseadas na diretriz */
+        :root {
+            --primary: #0f172a; /* Azul Marinho Escuro */
+            --primary-hover: #1e293b;
+            --accent: #2563eb; /* Azul Destaque */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .sidebar-link.active {
+            background-color: var(--accent);
+            color: white;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <header class="bg-[#0f172a] text-white h-16 px-4 md:px-6 flex items-center justify-between shadow-md z-30">
+        <div class="flex items-center gap-3">
+            <button id="btn-toggle-menu" class="md:hidden text-xl focus:outline-none p-2 hover:bg-slate-800 rounded">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="flex items-center gap-2">
+                <i class="fas fa-church text-blue-400 text-xl md:text-2xl"></i>
+                <h1 class="font-bold text-sm md:text-lg tracking-wide uppercase">Ministério Profético Vida e Paz</h1>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <div class="hidden sm:flex flex-col text-right">
+                <span class="text-xs text-slate-400">Olá, Secretário(a)</span>
+                <span class="text-sm font-medium">Painel Administrativo</span>
+            </div>
+            <button onclick="alert('Sessão encerrada simulada.')" class="bg-slate-800 hover:bg-red-700 transition-colors duration-200 text-white px-3 py-1.5 rounded-lg text-sm flex items-center gap-2 border border-slate-750">
+                <i class="fas fa-sign-out-alt"></i> <span class="hidden sm:inline">Sair</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        <aside id="sidebar" class="bg-[#0f172a] text-slate-300 w-64 fixed md:static inset-y-0 left-0 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out z-20 flex flex-col justify-between pt-16 md:pt-0 border-t border-slate-800">
+            <nav class="p-4 flex flex-col gap-1.5">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-link active w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all duration-200 hover:bg-slate-800">
+                    <i class="fas fa-chart-pie w-5 text-center"></i> <span class="font-medium text-sm">Dashboard</span>
+                </button>
+                <button onclick="switchTab('membros')" id="nav-membros" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all duration-200 hover:bg-slate-800">
+                    <i class="fas fa-users w-5 text-center"></i> <span class="font-medium text-sm">Gestão de Membros</span>
+                </button>
+                <button onclick="switchTab('agenda')" id="nav-agenda" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all duration-200 hover:bg-slate-800">
+                    <i class="fas fa-calendar-alt w-5 text-center"></i> <span class="font-medium text-sm">Agenda & Eventos</span>
+                </button>
+                <button onclick="switchTab('ministerios')" id="nav-ministerios" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all duration-200 hover:bg-slate-800">
+                    <i class="fas fa-sitemap w-5 text-center"></i> <span class="font-medium text-sm">Ministérios & Células</span>
+                </button>
+            </nav>
+            <div class="p-4 border-t border-slate-800 text-center text-xs text-slate-500">
+                &copy; 2026 MPVP Sistema
+            </div>
+        </aside>
+
+        <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/50 z-10 md:hidden"></div>
+
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 bg-slate-50">
+            
+            <section id="sec-dashboard" class="tab-content block animate-fadeIn">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">Visão Geral</h2>
+                    <p class="text-slate-500 text-sm">Resumo das atividades e dados da igreja hoje.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total de Membros</p>
+                            <h3 id="dash-total-membros" class="text-2xl font-bold text-slate-800 mt-1">--</h3>
+                        </div>
+                        <div class="bg-blue-50 text-blue-600 p-3 rounded-lg text-xl"><i class="fas fa-users"></i></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Visitantes do Mês</p>
+                            <h3 class="text-2xl font-bold text-slate-800 mt-1">24</h3>
+                        </div>
+                        <div class="bg-emerald-50 text-emerald-600 p-3 rounded-lg text-xl"><i class="fas fa-user-plus"></i></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Próximos Eventos</p>
+                            <h3 id="dash-total-eventos" class="text-2xl font-bold text-slate-800 mt-1">--</h3>
+                        </div>
+                        <div class="bg-amber-50 text-amber-600 p-3 rounded-lg text-xl"><i class="fas fa-calendar-day"></i></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Células Ativas</p>
+                            <h3 id="dash-total-celulas" class="text-2xl font-bold text-slate-800 mt-1">--</h3>
+                        </div>
+                        <div class="bg-purple-50 text-purple-600 p-3 rounded-lg text-xl"><i class="fas fa-home"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fas fa-clock text-blue-600"></i> Próximas Atividades
+                        </h4>
+                        <button onclick="switchTab('agenda')" class="text-xs font-medium text-blue-600 hover:underline">Ver agenda completa</button>
+                    </div>
+                    <div id="dash-agenda-lista" class="divide-y divide-slate-100">
+                        </div>
+                </div>
+            </section>
+
+            <section id="sec-membros" class="tab-content hidden animate-fadeIn">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Gestão de Membros</h2>
+                        <p class="text-slate-500 text-sm">Administre o rol de membros e líderes da igreja.</p>
+                    </div>
+                    <button onclick="toggleModal('modal-membro', true)" class="bg-[#0f172a] hover:bg-slate-800 text-white font-medium text-sm px-4 py-2.5 rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 shadow-xs">
+                        <i class="fas fa-user-plus"></i> Novo Membro
+                    </button>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs mb-4 flex gap-2">
+                    <div class="relative flex-1">
+                        <i class="fas fa-search text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+                        <input type="text" id="busca-membro" oninput="renderMembros()" placeholder="Buscar membro por nome ou cargo..." class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all">
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                                    <th class="px-6 py-3">Membro</th>
+                                    <th class="px-6 py-3">Cargo / Função</th>
+                                    <th class="px-6 py-3">Telefone</th>
+                                    <th class="px-6 py-3 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-membros-corpo" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-agenda" class="tab-content hidden animate-fadeIn">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Agenda & Eventos</h2>
+                        <p class="text-slate-500 text-sm">Planejamento e cronograma de cultos e atividades.</p>
+                    </div>
+                    <button onclick="toggleModal('modal-evento', true)" class="bg-[#0f172a] hover:bg-slate-800 text-white font-medium text-sm px-4 py-2.5 rounded-lg flex items-center justify-center gap-2 transition-colors duration-150 shadow-xs">
+                        <i class="fas fa-plus"></i> Novo Evento
+                    </button>
+                </div>
+
+                <div id="grid-eventos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    </div>
+            </section>
+
+            <section id="sec-ministerios" class="tab-content hidden animate-fadeIn">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">Ministérios & Células</h2>
+                    <p class="text-slate-500 text-sm">Estrutura organizacional e pequenos grupos nos bairros.</p>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fas fa-sitemap text-blue-600"></i> Departamentos Internos</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs text-center">
+                            <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl mx-auto mb-3"><i class="fas fa-music"></i></div>
+                            <h4 class="font-bold text-slate-800">Louvor & Adoração</h4>
+                            <p class="text-xs text-slate-400 mt-1">Líder: Misael Costa</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs text-center">
+                            <div class="w-12 h-12 rounded-full bg-pink-50 text-pink-600 flex items-center justify-center text-xl mx-auto mb-3"><i class="fas fa-child"></i></div>
+                            <h4 class="font-bold text-slate-800">Ministério Infantil</h4>
+                            <p class="text-xs text-slate-400 mt-1">Líder: Sarah Rocha</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs text-center">
+                            <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-xl mx-auto mb-3"><i class="fas fa-video"></i></div>
+                            <h4 class="font-bold text-slate-800">Mídia & Transmissão</h4>
+                            <p class="text-xs text-slate-400 mt-1">Líder: Lucas Dias</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs text-center">
+                            <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-xl mx-auto mb-3"><i class="fas fa-hands-helping"></i></div>
+                            <h4 class="font-bold text-slate-800">Diaconato</h4>
+                            <p class="text-xs text-slate-400 mt-1">Líder: Presb. Marcos</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fas fa-home text-blue-600"></i> Células / Grupos nos Lares</h3>
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                                        <th class="px-6 py-3">Nome da Célula</th>
+                                        <th class="px-6 py-3">Líder responsável</th>
+                                        <th class="px-6 py-3">Dia da Semana</th>
+                                        <th class="px-6 py-3">Bairro</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-celulas-corpo" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="modal-membro" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="bg-[#0f172a] text-white p-4 flex items-center justify-between">
+                <h3 class="font-bold flex items-center gap-2"><i class="fas fa-user-plus"></i> Cadastrar Novo Membro</h3>
+                <button onclick="toggleModal('modal-membro', false)" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="form-membro" onsubmit="salvarMembro(event)" class="p-4 flex flex-col gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nome Completo</label>
+                    <input type="text" id="m-nome" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Data de Nascimento</label>
+                        <input type="date" id="m-nasc" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Cargo / Função</label>
+                        <select id="m-cargo" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 bg-white">
+                            <option value="Membro">Membro</option>
+                            <option value="Obreiro">Obreiro</option>
+                            <option value="Diácono">Diácono</option>
+                            <option value="Presbítero">Presbítero</option>
+                            <option value="Missionário">Missionário</option>
+                            <option value="Pastor">Pastor</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Telefone Celular</label>
+                        <input type="text" id="m-tel" placeholder="(00) 00000-0000" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">É Batizado nas Águas?</label>
+                        <select id="m-batizado" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 bg-white">
+                            <option value="Sim">Sim</option>
+                            <option value="Não">Não</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Endereço Residencial</label>
+                    <input type="text" id="m-end" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="flex justify-end gap-2 mt-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="toggleModal('modal-membro', false)" class="px-4 py-2 border border-slate-200 rounded-lg text-sm text-slate-500 hover:bg-slate-50 font-medium">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Salvar Cadastro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-evento" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+        <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="bg-[#0f172a] text-white p-4 flex items-center justify-between">
+                <h3 class="font-bold flex items-center gap-2"><i class="fas fa-plus"></i> Agendar Novo Evento</h3>
+                <button onclick="toggleModal('modal-evento', false)" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="form-evento" onsubmit="salvarEvento(event)" class="p-4 flex flex-col gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Nome do Evento</label>
+                    <input type="text" id="e-nome" required placeholder="Ex: Culto de Celebração" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Data</label>
+                        <input type="date" id="e-data" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Horário</label>
+                        <input type="time" id="e-hora" required class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Local / Setor</label>
+                    <input type="text" id="e-local" required placeholder="Ex: Templo Principal" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="flex justify-end gap-2 mt-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="toggleModal('modal-evento', false)" class="px-4 py-2 border border-slate-200 rounded-lg text-sm text-slate-500 hover:bg-slate-50 font-medium">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Agendar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // --- ARRAYS COM DADOS SIMULADOS (MOCK DATA) ---
+        let membros = [
+            { id: 1, nome: "Pr. Antônio Silva", cargo: "Pastor", tel: "(11) 98765-4321", status: "Ativo", foto: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=60" },
+            { id: 2, nome: "Mis. Sofia Oliveira", cargo: "Missionário", tel: "(11) 97654-3210", status: "Ativo", foto: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=60" },
+            { id: 3, nome: "Presb. Marcos André", cargo: "Presbítero", tel: "(11) 96543-2109", status: "Ativo", foto: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=60" },
+            { id: 4, nome: "Diác. Lucas Dias", cargo: "Diácono", tel: "(11) 95432-1098", status: "Ativo", foto: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=60" },
+            { id: 5, nome: "Misael Costa", cargo: "Membro", tel: "(11) 94321-0987", status: "Inativo", foto: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=60" }
+        ];
+
+        let eventos = [
+            { id: 1, nome: "Culto de Celebração & Família", data: "2026-07-12", hora: "18:00", local: "Sede Principal" },
+            { id: 2, nome: "Reunião Geral de Liderança", data: "2026-07-15", hora: "19:30", local: "Sala de Reuniões" },
+            { id: 3, nome: "Congresso de Avivamento Profético", data: "2026-08-01", hora: "19:00", local: "Templo Central" }
+        ];
+
+        let celulas = [
+            { id: 1, nome: "Célula Shalon", lider: "Presb. Marcos André", dia: "Quarta-feira", bairro: "Centro" },
+            { id: 2, nome: "Célula Koinonia", lider: "Diác. Lucas Dias", dia: "Quinta-feira", bairro: "Vila Nova" },
+            { id: 3, nome: "Célula Betel", lider: "Mis. Sofia Oliveira", dia: "Terça-feira", bairro: "Jardins" }
+        ];
+
+        // --- SISTEMA DE NAVEGAÇÃO ENTRE ABAS ---
+        function switchTab(tabId) {
+            // Esconde todas as seções
+            document.querySelectorAll('.tab-content').forEach(section => section.classList.add('hidden'));
+            // Remove classe ativa de todos os botões do menu
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            
+            // Mostra a seção desejada e ativa o botão correspondente
+            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+
+            // Fecha o menu lateral no mobile após clicar
+            toggleMobileMenu(false);
+            
+            // Atualiza dados caso mude para a dashboard
+            if(tabId === 'dashboard') atualizarDashboard();
+        }
+
+        // --- MANIPULAÇÃO DE MODAIS ---
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // --- RESPONSIVIDADE DO MENU LATERAL (MOBILE) ---
+        const btnToggleMenu = document.getElementById('btn-toggle-menu');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+
+        function toggleMobileMenu(forceClose = null) {
+            const isOpen = sidebar.classList.contains('translate-x-0');
+            if(forceClose === false || isOpen) {
+                sidebar.classList.remove('translate-x-0');
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                overlay.classList.remove('hidden');
+            }
+        }
+        btnToggleMenu.addEventListener('click', () => toggleMobileMenu());
+        overlay.addEventListener('click', () => toggleMobileMenu(false));
+
+        // --- RENDERIZAÇÃO DE DADOS ---
+
+        // Atualizar Contadores e Minilistas da Dashboard
+        function atualizarDashboard() {
+            document.getElementById('dash-total-membros').innerText = membros.length;
+            document.getElementById('dash-total-eventos').innerText = eventos.length;
+            document.getElementById('dash-total-celulas').innerText = celulas.length;
+
+            const listaAgenda = document.getElementById('dash-agenda-lista');
+            listaAgenda.innerHTML = "";
+            
+            // Ordena e pega os 3 primeiros eventos
+            const proximos = [...eventos].sort((a,b) => new Date(a.data) - new Date(b.data)).slice(0, 3);
+            
+            proximos.forEach(ev => {
+                const dataFormatada = new Date(ev.data + 'T00:00:00').toLocaleDateString('pt-BR', {day: '2-digit', month: 'short'});
+                listaAgenda.innerHTML += `
+                    <div class="flex items-center justify-between py-3">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-blue-50 text-blue-900 font-bold text-center p-2 rounded-lg text-xs min-w-[50px]">
+                                ${dataFormatada}
+                            </div>
+                            <div>
+                                <h5 class="font-semibold text-slate-800 text-sm">${ev.nome}</h5>
+                                <p class="text-xs text-slate-400"><i class="far fa-clock"></i> ${ev.hora} &bull; ${ev.local}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs bg-slate-100 text-slate-600 font-medium px-2 py-1 rounded">Confirmado</span>
+                    </div>
+                `;
+            });
+        }
+
+        // Renderizar Lista de Membros (com suporte a Filtro de Busca)
+        function renderMembros() {
+            const busca = document.getElementById('busca-membro').value.toLowerCase();
+            const corpoTabela = document.getElementById('tabela-membros-corpo');
+            corpoTabela.innerHTML = "";
+
+            const filtrados = membros.filter(m => 
+                m.nome.toLowerCase().includes(busca) || 
+                m.cargo.toLowerCase().includes(busca)
+            );
+
+            if(filtrados.length === 0) {
+                corpoTabela.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-slate-400">Nenhum membro encontrado...</td></tr>`;
+                return;
+            }
+
+            filtrados.forEach(m => {
+                const statusClass = m.status === 'Ativo' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500';
+                corpoTabela.innerHTML += `
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="px-6 py-3.5 flex items-center gap-3">
+                            <img src="${m.foto}" alt="${m.nome}" class="w-9 h-9 rounded-full object-cover border border-slate-200">
+                            <span class="font-semibold text-slate-800">${m.nome}</span>
+                        </td>
+                        <td class="px-6 py-3.5 text-slate-600 font-medium">${m.cargo}</td>
+                        <td class="px-6 py-3.5 text-slate-500">${m.tel}</td>
+                        <td class="px-6 py-3.5 text-center">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${statusClass}">${m.status}</span>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Renderizar Seção de Eventos
+        function renderEventos() {
+            const grid = document.getElementById('grid-eventos');
+            grid.innerHTML = "";
+
+            eventos.forEach(ev => {
+                const dataFormatada = new Date(ev.data + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                grid.innerHTML += `
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between hover:border-blue-400 transition-all duration-200">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="bg-blue-50 text-blue-600 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">Oficial</span>
+                                <span class="text-slate-400 text-xs font-medium"><i class="far fa-clock"></i> ${ev.hora}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-base mb-1">${ev.nome}</h4>
+                            <p class="text-xs text-slate-500 font-medium capitalize mb-4"><i class="far fa-calendar-alt text-slate-400"></i> ${dataFormatada}</p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-600">
+                            <i class="fas fa-map-marker-alt text-slate-400"></i> <span class="truncate">${ev.local}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Renderizar Seção de Células
+        function renderCelulas() {
+            const corpoTabela = document.getElementById('tabela-celulas-corpo');
+            corpoTabela.innerHTML = "";
+
+            celulas.forEach(c => {
+                corpoTabela.innerHTML += `
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="px-6 py-3.5 font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fas fa-home text-blue-400 text-sm"></i> ${c.nome}
+                        </td>
+                        <td class="px-6 py-3.5 text-slate-600">${c.lider}</td>
+                        <td class="px-6 py-3.5 text-slate-500 font-medium">${c.dia}</td>
+                        <td class="px-6 py-3.5 text-slate-600"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-xs font-medium">${c.bairro}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+
+        // --- INTERAÇÕES DE ADIÇÃO DE DADOS (FORMULÁRIOS) ---
+
+        // Salvar Novo Membro
+        function salvarMembro(event) {
+            event.preventDefault();
+            
+            const novoMembro = {
+                id: membros.length + 1,
+                nome: document.getElementById('m-nome').value,
+                cargo: document.getElementById('m-cargo').value,
+                tel: document.getElementById('m-tel').value,
+                status: "Ativo",
+                // Foto avatar padrão fictícia baseada em gênero neutro/aleatório
+                foto: `https://images.unsplash.com/photo-${1500000000000 + Math.floor(Math.random() * 1000000)}?w=150&auto=format&fit=crop&q=60`
+            };
+
+            membros.push(novoMembro);
+            document.getElementById('form-membro').reset();
+            toggleModal('modal-membro', false);
+            
+            // Atualiza interfaces necessárias
+            renderMembros();
+            atualizarDashboard();
+            alert(`Membro "${novoMembro.nome}" cadastrado com sucesso!`);
+        }
+
+        // Salvar Novo Evento
+        function salvarEvento(event) {
+            event.preventDefault();
+
+            const novoEvento = {
+                id: eventos.length + 1,
+                nome: document.getElementById('e-nome').value,
+                data: document.getElementById('e-data').value,
+                hora: document.getElementById('e-hora').value,
+                local: document.getElementById('e-local').value
+            };
+
+            eventos.push(novoEvento);
+            document.getElementById('form-evento').reset();
+            toggleModal('modal-evento', false);
+
+            // Atualiza interfaces necessárias
+            renderEventos();
+            atualizarDashboard();
+            alert(`Evento "${novoEvento.nome}" agendado com sucesso!`);
+        }
+
+
+        // --- INICIALIZAÇÃO DO SISTEMA ---
+        window.onload = function() {
+            atualizarDashboard();
+            renderMembros();
+            renderEventos();
+            renderCelulas();
+        };
+    </script>
+</body>
+</html>
